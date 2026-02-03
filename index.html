@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Question 💝</title>
+  <style>
+    :root{
+      --btn-radius: 24px;
+      --btn-padding: 12px 22px;
+      --container-w: min(360px, 90vw);
+      --container-h: 160px;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+    }
+    body {
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    h1 {
+      color: #fff;
+      margin: 0 0 20px 0;
+      text-align:center;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    }
+
+    .buttons {
+      position: relative;
+      width: var(--container-w);
+      height: var(--container-h);
+      max-width: 100%;
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.04);
+      padding: 12px;
+    }
+
+    button {
+      padding: var(--btn-padding);
+      font-size: 16px;
+      border: none;
+      border-radius: var(--btn-radius);
+      cursor: pointer;
+      position: absolute;
+      user-select: none;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+
+    button:active { transform: translateY(1px); box-shadow: 0 3px 8px rgba(0,0,0,0.14); }
+    button:focus { outline: 3px solid rgba(255,255,255,0.25); outline-offset: 4px; }
+
+    #yes {
+      left: calc(50% - 110px);
+      background-color: #28a745;
+      color: white;
+      z-index: 2;
+    }
+
+    #no {
+      left: calc(50% + 30px);
+      background-color: #dc3545;
+      color: white;
+      z-index: 3;
+    }
+
+    /* celebration styles for the result */
+    .result {
+      color: #fff;
+      text-align: center;
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      animation: pop 260ms ease both;
+    }
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    /* small screens: reduce button sizes */
+    @media (max-width:420px){
+      button { font-size:15px; padding:10px 16px; }
+      #yes { left: calc(50% - 95px); }
+      #no  { left: calc(50% + 10px); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Will you be my Valentine? 💕</h1>
+
+  <div class="buttons" id="buttons">
+    <button id="yes" aria-label="Yes, I'll be your Valentine" onclick="yesClicked()">Yes 😍</button>
+    <button id="no" aria-label="No, I won't" tabindex="0">No 🙃</button>
+  </div>
+
+  <script>
+    (function(){
+      const buttons = document.getElementById('buttons');
+      const yesBtn = document.getElementById('yes');
+      const noBtn  = document.getElementById('no');
+
+      // Move "No" into a random position inside the buttons container.
+      function moveNo() {
+        const containerRect = buttons.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        // padding so the button doesn't stick to the edge
+        const padding = 8;
+
+        const maxX = Math.max(0, containerRect.width - btnRect.width - padding * 2);
+        const maxY = Math.max(0, containerRect.height - btnRect.height - padding * 2);
+
+        // Pick a random position inside the allowed box.
+        const randomX = Math.floor(Math.random() * (maxX + 1));
+        const randomY = Math.floor(Math.random() * (maxY + 1));
+
+        // Place relative to the container's content box (padding included above).
+        noBtn.style.left = (randomX + padding) + 'px';
+        noBtn.style.top  = (randomY + padding) + 'px';
+        // add a tiny transform for fun
+        noBtn.style.transform = `translateZ(0) rotate(${(Math.random()*10-5).toFixed(1)}deg)`;
+      }
+
+      // Initial layout: center buttons horizontally-ish
+      function resetPositions() {
+        // remove top to allow container centering, and set initial lefts
+        noBtn.style.top = '';
+        yesBtn.style.top = '';
+        // keep the starting lefts set in CSS
+      }
+
+      // When user tries to hover or focus the NO button, move it.
+      noBtn.addEventListener('mouseenter', moveNo);
+      noBtn.addEventListener('focus', moveNo);
+
+      // For touch devices, try moving on touchstart.
+      noBtn.addEventListener('touchstart', function(e){
+        e.preventDefault(); // avoid immediate "click"
+        moveNo();
+      }, {passive: false});
+
+      // Also add a playful fallback: if the user manages to click "No", show a gentle nudge.
+      noBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        // If someone actually clicks, move it away quickly then show a tiny message.
+        moveNo();
+      });
+
+      // Yes click shows a friendly result
+      window.yesClicked = function yesClicked() {
+        // Replace only the button area with a result to keep heading visible
+        buttons.innerHTML = '<div class="result"><h2>Yayyy! 💖🥰</h2><p>Best decision ever 😘</p></div>';
+      };
+
+      // On resize, reset constrained positions so math uses updated sizes
+      window.addEventListener('resize', resetPositions);
+
+      // initial
+      resetPositions();
+    })();
+  </script>
+</body>
+</html>
